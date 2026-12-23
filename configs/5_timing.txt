@@ -1,0 +1,7 @@
+# Time per step: run one at a time (steps 300 to 600 are timed)
+t_adam --opt adam --lr 0.001 --steps 600 --val-every 300 --no-save --seed 0
+t_adamw --opt adamw --lr 0.001 --steps 600 --val-every 300 --no-save --seed 0
+t_muon --opt muon --lr 0.003 --steps 600 --val-every 300 --no-save --seed 0
+t_rmsprop --opt rmsprop --lr 0.0001 --steps 600 --val-every 300 --no-save --seed 0
+t_sf_adamw --opt sf_adamw --lr 0.001 --steps 600 --val-every 300 --no-save --seed 0
+t_sgdm --opt sgdm --lr 0.1 --steps 600 --val-every 300 --no-save --seed 0

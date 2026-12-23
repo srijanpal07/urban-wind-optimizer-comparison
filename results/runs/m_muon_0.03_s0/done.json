@@ -1,0 +1,11 @@
+{
+ "diverged": true,
+ "val": null,
+ "val_data": null,
+ "val_rmse": null,
+ "wall_s": 620.6181855201721,
+ "train_s": 536.8366875648499,
+ "s_per_step": 0.3067638214656285,
+ "skipped": 23,
+ "peak_gb": 4.329854976
+}

@@ -1,0 +1,11 @@
+# One change at a time on RMSProp, plus SGD without clipping
+a_batch16 --opt rmsprop --lr 0.0001 --seed 0 --batch 16 --steps 4000
+a_batch4 --opt rmsprop --lr 0.0001 --seed 0 --batch 4 --steps 16000
+a_constant --opt rmsprop --lr 0.0001 --seed 0 --steps 8000 --schedule constant
+a_noclip --opt rmsprop --lr 0.0001 --seed 0 --steps 8000 --clip 0
+a_nowarmup --opt rmsprop --lr 0.0001 --seed 0 --steps 8000 --warmup 0
+a_wd0.0001 --opt rmsprop --lr 0.0001 --seed 0 --steps 8000 --wd 0.0001
+a_wd0.001 --opt rmsprop --lr 0.0001 --seed 0 --steps 8000 --wd 0.001
+a_wd0.01 --opt rmsprop --lr 0.0001 --seed 0 --steps 8000 --wd 0.01
+x_sgdm_noclip --opt sgdm --lr 0.1 --steps 8000 --seed 0 --clip 0
+x_sgdm_noclip_lr0.01 --opt sgdm --lr 0.01 --steps 8000 --seed 0 --clip 0

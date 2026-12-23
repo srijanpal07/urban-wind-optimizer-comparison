@@ -1,0 +1,15 @@
+# Unpublished research code, weights and data: never commit
+code/windfm/
+configs/db/
+*.pth
+*.pt
+*.npz
+*.npy
+# Local table and figure scripts
+analysis/
+# Local files
+__pycache__/
+logs/
+*.aux
+*.log
+*.out
