@@ -1,0 +1,4 @@
+# Alternative training objectives with Muon
+l_divmatch30 --opt muon --lr 0.003 --steps 8000 --seed 0 --div-match 30 --backbone dit --out results/runs_dit
+l_huber0.25 --opt muon --lr 0.003 --steps 8000 --seed 0 --huber 0.25 --backbone dit --out results/runs_dit
+l_noshear --opt muon --lr 0.003 --steps 8000 --seed 0 --shear 0 --backbone dit --out results/runs_dit

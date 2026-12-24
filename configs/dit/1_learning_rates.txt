@@ -1,0 +1,24 @@
+# Learning-rate search, seed 0
+m_adam_0.0001_s0 --opt adam --lr 0.0001 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_adam_0.0003_s0 --opt adam --lr 0.0003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_adam_0.001_s0 --opt adam --lr 0.001 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_adam_0.003_s0 --opt adam --lr 0.003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_adamw_0.0001_s0 --opt adamw --lr 0.0001 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_adamw_0.0003_s0 --opt adamw --lr 0.0003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_adamw_0.001_s0 --opt adamw --lr 0.001 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_adamw_0.003_s0 --opt adamw --lr 0.003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_muon_0.001_s0 --opt muon --lr 0.001 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_muon_0.003_s0 --opt muon --lr 0.003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_muon_0.01_s0 --opt muon --lr 0.01 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_rmsprop_0.0001_s0 --opt rmsprop --lr 0.0001 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_rmsprop_0.0003_s0 --opt rmsprop --lr 0.0003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_rmsprop_0.0009_s0 --opt rmsprop --lr 0.0009 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_rmsprop_0.003_s0 --opt rmsprop --lr 0.003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_rmsprop_3e-05_s0 --opt rmsprop --lr 3e-05 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_sf_adamw_0.0003_s0 --opt sf_adamw --lr 0.0003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_sf_adamw_0.001_s0 --opt sf_adamw --lr 0.001 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_sf_adamw_0.003_s0 --opt sf_adamw --lr 0.003 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_sf_adamw_0.009_s0 --opt sf_adamw --lr 0.009 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_sgdm_0.03_s0 --opt sgdm --lr 0.03 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_sgdm_0.1_s0 --opt sgdm --lr 0.1 --steps 8000 --seed 0 --backbone dit --out results/runs_dit
+m_sgdm_0.3_s0 --opt sgdm --lr 0.3 --steps 8000 --seed 0 --backbone dit --out results/runs_dit

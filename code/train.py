@@ -28,6 +28,8 @@ PROTO = dict(T_out=1, obs_window=30, obs_channels=7, wind_mode='random',
              bc_cond='full', cond_base='enoi', no_coord_ramps=True, position_noise_m=0.020,
              obs_halflife_samples=600.0)
 
+DIT = dict(dit_dim=384, dit_depth=12, dit_heads=6, dit_patch=6)
+
 
 def make_data(cache, db, n_train, val_per_cond):
     cities, files, fc, vfiles, vc = [], [], [], [], []
@@ -75,6 +77,7 @@ def main():
     A('--div-match', type=float, default=0.0)
     A('--seed', type=int, default=0); A('--workers', type=int, default=6)
     A('--val-every', type=int, default=500); A('--val-per-cond', type=int, default=16)
+    A('--backbone', choices=['unet', 'dit'], default='unet')
     A('--grad-ckpt', action='store_true'); A('--no-save', action='store_true')
     a = ap.parse_args()
 
@@ -94,7 +97,7 @@ def main():
     n_obs = tr.obs_base + COND_CHANNELS['full']
     model = FlowMatchingModel(T_out=1, obs_channels=n_obs, geo_channels=8, geo_in_channels=2,
                               hidden=32, n_levels=4, t_emb_dim=256, grid_h=tr.H, grid_w=tr.W,
-                              axial_levels=(1, 2)).to(dev)
+                              axial_levels=(1, 2), backbone=a.backbone, **DIT).to(dev)
     opt = optimizers.build(a.opt, model, a.lr, a.wd, a.momentum, a.warmup)
     sf = a.opt == 'sf_adamw'                        # does its own warmup, no decay
     base_lr = [g['lr'] for g in opt.param_groups]
@@ -194,7 +197,7 @@ def main():
                         'geo_rays': False, 'obs_base_channels': tr.obs_base, 'lbm_to_ms': 62.5, 'default_margin': 0.1,
                         'flight_min_s': 220., 'flight_max_s': 260., 'intersections': None, 'start_band': None,
                         'goal_band': None, 'bc_prior_db': None, 'prior_projection': 'none', 'use_physics_prior': False,
-                        'enoi_sigma': None, 'enoi_inflate': None, 'backbone': 'unet', 'axial_levels': (1, 2),
+                        'enoi_sigma': None, 'enoi_inflate': None, 'backbone': a.backbone, 'axial_levels': (1, 2), **DIT,
                         'run_args': vars(a)}, os.path.join(out, 'final.pth'))
     res.update(wall_s=time.time() - t0, train_s=train_s, s_per_step=train_s / max(1, t + 1), skipped=skipped,
                peak_gb=torch.cuda.max_memory_allocated() / 1e9)

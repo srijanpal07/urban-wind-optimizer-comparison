@@ -8,14 +8,14 @@
 \setlength{\parskip}{4pt}
 \newcommand{\R}{\mathbb{R}}
 \makeatletter\newcommand{\tinput}[1]{\@@input #1 }\makeatother
-\title{Optimizer Selection for Urban Wind Prediction:\\[2pt]\large A Comparison of Six First-Order Methods for Training a Flow-Matching U-Net}
+\title{\vspace{-2.2em}Optimizer Selection for Urban Wind Prediction:\\[2pt]\large A Comparison of Six First-Order Methods on a U-Net and a Diffusion Transformer}
 \author{Srijan Kumar Pal\\ EE 5239 Introduction to Nonlinear Optimization, Final Project Report\\ University of Minnesota, Fall 2026\\ \href{https://github.com/srijanpal07/urban-wind-optimizer-comparison}{\textcolor{blue}{Code (GitHub)}}}
-\date{}
+\date{\vspace{-1.8em}}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent A drone can measure the wind only along its own flight path. A flow-matching model with 14.4 million parameters reconstructs the full wind field between the buildings from these measurements. This work keeps the network and the data fixed and measures how much the optimization algorithm affects the accuracy of the trained model. SGD with momentum, RMSProp, Adam, AdamW, Schedule-Free AdamW and Muon are compared. Each method receives its own learning-rate search and three random seeds, and is evaluated on a city excluded from training and tuning. Muon achieves the lowest wind error, $0.458 \pm 0.005$ m/s, against $0.482$ m/s for the next best method and $0.505$ m/s for SGD, and it keeps its lead in validation loss at equal training time. Doubling the training length halves its advantage over AdamW but does not remove it. RMSProp, AdamW and Adam cannot be separated from one another. An ablation on RMSProp shows that step-size decay and the absence of L2 weight decay matter far more than warmup or gradient clipping. Three alternative training objectives do not reduce the wind error, but matching the divergence of the simulation lowers the squared divergence error by about a third.
+\noindent A drone can measure the wind only along its own flight path. A flow-matching model with 14.4 million parameters reconstructs the full wind field between the buildings from these measurements. This work keeps the data and the training objective fixed and measures how much the optimization algorithm affects the accuracy of the trained model. SGD with momentum, RMSProp, Adam, AdamW, Schedule-Free AdamW and Muon are compared. Each method receives its own learning-rate search and three random seeds, and is evaluated on a city excluded from training and tuning. Muon achieves the lowest wind error, $0.458 \pm 0.005$ m/s, against $0.482$ m/s for the next best method and $0.505$ m/s for SGD, and it keeps its lead in validation loss at equal training time. Doubling the training length halves its advantage over AdamW but does not remove it. RMSProp, AdamW and Adam cannot be separated from one another. An ablation on RMSProp shows that step-size decay and the absence of L2 weight decay matter far more than warmup or gradient clipping. Three alternative training objectives do not reduce the wind error, but matching the divergence of the simulation lowers the squared divergence error by about a third. The comparison is repeated on a diffusion transformer (DiT) with 33.7 million parameters. Muon is again the best method, SGD falls far behind, and the U-Net remains more accurate than the DiT, although doubling the training length closes most of the gap between them.
 \end{abstract}
 
 \section{Introduction}
@@ -26,7 +26,7 @@ The wind in a city changes sharply from one street to the next, which affects bo
 Current research on this problem uses a generative neural network that predicts the wind field from the drone measurements. This project builds on my own ongoing research, which is the source of the existing model and the simulation data. The existing model was trained with AdamW at a single learning rate. Training is a large-scale nonconvex optimization problem, and it was not known whether a different algorithm reaches a better solution at the same computational cost. This question motivated the choice of the project. It is of particular interest to me because a better optimizer could improve my research model without new simulations or a larger network. Two recent methods, Muon~\cite{muon} and Schedule-Free AdamW~\cite{sf}, have been reported to improve on AdamW, mainly on language models and standard benchmarks. A convolutional network trained on a physics problem is a different setting.
 
 \subsection{Objectives and Scope}
-The main objective is to determine which optimizer gives the lowest wind error on an unseen city when the model, the data and the training objective are held fixed. Six first-order methods are compared: SGD with momentum, RMSProp, Adam, AdamW, Schedule-Free AdamW and Muon. Two further studies examine what else shapes the solution. An ablation study measures the effect of the step-size schedule, warmup, gradient clipping, weight decay and batch size on one of the standard optimizers. A final experiment fixes the optimizer and changes the training objective, to test whether a different formulation of the problem leads to a different solution.
+The main objective is to determine which optimizer gives the lowest wind error on an unseen city when the model, the data and the training objective are held fixed. Six first-order methods are compared: SGD with momentum, RMSProp, Adam, AdamW, Schedule-Free AdamW and Muon. Three further studies examine what else shapes the solution. An ablation study measures the effect of the step-size schedule, warmup, gradient clipping, weight decay and batch size on one of the standard optimizers. A second experiment fixes the optimizer and changes the training objective, to test whether a different formulation of the problem leads to a different solution. Finally, the comparison is repeated on a transformer, to test whether the ranking of the optimizers depends on the network.
 
 \section{Problem Formulation}
 
@@ -39,7 +39,7 @@ Training solves a nonconvex stochastic problem over the $d=14{,}413{,}450$ netwo
 \min_{\theta\in\R^{d}} F(\theta)=\mathbb E\Big[\big\langle w(x),\,(v_\theta(x_s,s,c)-(x-z))^2\big\rangle + 0.5\,\ell_{\text{solid}}+0.01\,\ell_{\text{spec}}+1.0\,\ell_{\text{obs}}\Big].
 \label{eq:obj}
 \end{equation}
-The first term is a weighted squared error over the cells outside buildings. The weight $w$ is larger where the true wind changes quickly, such as at street corners and wake edges, and is normalized to a mean of one. The remaining terms model specific physical aspects of the problem and act on the clean field implied by the network, $\hat x=x_s+(1-s)v_\theta$. They penalize wind inside buildings ($\ell_{\text{solid}}$), a mismatch in the energy spectrum ($\ell_{\text{spec}}$), and disagreement with the drone measurements ($\ell_{\text{obs}}$). The network is a U-Net~\cite{unet} with attention along rows and columns~\cite{axial}. Both the network and the objective are taken from the existing research model and are identical for all optimizers.
+The first term is a weighted squared error over the cells outside buildings. The weight $w$ is larger where the true wind changes quickly, such as at street corners and wake edges, and is normalized to a mean of one. The remaining terms model specific physical aspects of the problem and act on the clean field implied by the network, $\hat x=x_s+(1-s)v_\theta$. They penalize wind inside buildings ($\ell_{\text{solid}}$), a mismatch in the energy spectrum ($\ell_{\text{spec}}$), and disagreement with the drone measurements ($\ell_{\text{obs}}$). The network is a U-Net~\cite{unet} with attention along rows and columns~\cite{axial}. Both the network and the objective are taken from the existing research model and are identical for all optimizers. Section~\ref{sec:dit} replaces the U-Net with a transformer and keeps the objective.
 
 \section{Dataset and Baselines}
 \label{sec:data}
@@ -86,11 +86,11 @@ This is steepest descent under the spectral norm. All singular directions of the
 
 \textbf{Evaluation metric.} The metric is the root-mean-square wind error in m/s. A test prediction is the mean of 20 samples from the model and is compared with the next 10 saved frames of the simulation (2\,s). The main result covers the city area, where the drone flies. The error over the whole domain is also reported.
 
-\textbf{Learning-rate search.} Each optimizer was trained at four or more learning rates, spaced by a factor of about three, for the full 8{,}000 steps. The range was extended until the best value had a tested value on each side. The selected settings were repeated with seeds 0, 1 and 2.
+\textbf{Learning-rate search.} Each optimizer was trained at four or more learning rates, spaced by a factor of about three, for the full 8{,}000 steps. The range was extended until the best value had a tested value on each side. The selected settings were repeated with seeds 0, 1 and 2. The search on the DiT followed the same rule but started from three rates per optimizer.
 
 \textbf{Ablation protocol.} One setting at a time was changed on the best of the four standard optimizers (SGD, RMSProp, Adam and AdamW).
 
-\textbf{Hardware.} All 61 training runs used one NVIDIA RTX 5000 Ada GPU, with up to three runs in parallel. The time per step was measured separately, with each optimizer alone on the GPU.
+\textbf{Hardware.} All 101 training runs used one NVIDIA RTX 5000 Ada GPU, with up to three runs in parallel. The time per step was measured separately, with each optimizer alone on the GPU.
 
 \textbf{Code availability.} The optimizer and training code, the settings and logs of all runs, and the test results are available in the GitHub repository linked on the title page. The wind model, its trained weights and the simulation data are unpublished and therefore not included, but can be provided on request. Without them the training runs cannot be reproduced.
 
@@ -210,6 +210,57 @@ Objective & Validation & Test, city area & Test, whole domain\\
 
 \textbf{Effect on the solution.} The objectives do lead to different solutions. Divergence matching reduces the mean squared divergence error on the validation data by about a third, from $3.5\times10^{-4}$ to $2.3\times10^{-4}$ in grid units, while the baseline seeds differ by only about 1\%. The predicted flow is therefore more consistent with the simulated physics at no clear cost in wind error. The other two objectives confirm that the loss is a poor guide to the wind error. Under the same unweighted loss, the run without shear weighting has a lower validation loss than the baseline (0.074 against 0.080) and the Huber run a much higher one (0.111), yet their test errors differ by only 0.004\,m/s.
 
+\subsection{Comparison on a Diffusion Transformer}
+\label{sec:dit}
+
+The results so far are for a convolutional network. The comparison was therefore repeated on a diffusion transformer (DiT)~\cite{dit}, which comes from the same research project. The DiT divides the field into 2{,}500 patches of $6\times6$ cells and processes them with 12 attention layers. It has 33.7 million parameters, 2.3 times as many as the U-Net. The data, objective, training length, seeds and test flights are unchanged, and each optimizer received its own learning-rate search. Muon again leaves the input and output layers to AdamW, together with the position embedding.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{2.9pt}
+\caption{Optimizer comparison on the DiT, in the format of Table~\ref{tab:main}, without the validation loss. The last column repeats the city-area error of the U-Net.}
+\label{tab:dit}
+\begin{tabular}{lccccccc}
+\toprule
+ & & Validation & \multicolumn{2}{c}{Test city, wind error} & Muon & ms per & U-Net,\\
+\cmidrule(lr){4-5}
+Method & Rate & wind error & City area & Whole domain & better & step & city area\\
+\midrule
+\tinput{tables/dit_main.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\linewidth]{fig6_dit}
+\caption{U-Net and DiT. Left: city-area wind error, mean over three seeds. Right: validation loss of the 16{,}000-step runs, one seed each.}
+\label{fig:dit}
+\end{figure}
+
+\textbf{Ranking.} Muon is again the best method on every error measure (Table~\ref{tab:dit}, Fig.~\ref{fig:dit}). Its city-area error is 5\% lower than that of Schedule-Free AdamW and 6\% lower than that of AdamW, close to the 5\% and 7\% found on the U-Net. Its worst seed (0.493) is better than the best seed of any other method (0.516), and its best learning rate is the same on both networks. The advantage is therefore not specific to one architecture. Schedule-Free AdamW is second on both networks, and AdamW and Adam again cannot be separated. The lower ranks do change. RMSProp, the best standard method on the U-Net by validation error, falls behind Adam and AdamW on the DiT.
+
+\textbf{SGD on the transformer.} SGD changes the most. On the U-Net it is only slightly worse than the adaptive methods, while on the DiT its city-area error is 0.582\,m/s, the same as that of EnOI, which requires no training. None of its three learning rates gives a validation error below 0.77\,m/s. Gradient clipping is not the cause, because the median gradient norm exceeded 1 in only 8\% of the logged intervals. A gap between SGD and adaptive methods has been reported for other attention models~\cite{attn}. A possible reason is that one step size must serve layers with very different gradient scales.
+
+\textbf{Learning rates.} The best rates of AdamW, Adam and RMSProp are about ten times higher than on the U-Net. Reusing the U-Net rates would have raised the validation error of these three methods by 0.07 to 0.09\,m/s, which is larger than the gap between Muon and AdamW. The learning rate must therefore be tuned again when the network changes.
+
+\textbf{Optimizer versus network.} After 8{,}000 steps, the U-Net has the lower error with every optimizer. With Muon it is better than the DiT on 25 of 30 directions. The DiT with Muon (0.491\,m/s) reaches the same error as the U-Net with AdamW (0.492\,m/s), so the choice of optimizer matters about as much as the choice between these two networks. With AdamW, the DiT has the lower validation loss (0.093 against 0.114) but the higher wind error, which again shows that the loss is a poor guide to the wind error.
+
+\textbf{Training length.} The runs with 16{,}000 steps were repeated on the DiT, again with one seed. On the test city, Muon improves from 0.487 to 0.457\,m/s and AdamW from 0.520 to 0.480\,m/s. The gap between them shrinks from 0.033 to 0.023\,m/s, and Muon remains better on 27 of 30 directions. The longer training helps the DiT more than the U-Net, where the same change gave Muon only 0.007\,m/s. The DiT was therefore not fully trained after 8{,}000 steps. With Muon, the lead of the U-Net falls from 0.035 to 0.011\,m/s in the city area and disappears over the whole domain (0.442 against 0.440\,m/s).
+
+\begin{table}[t]
+\centering\small
+\caption{Alternative training objectives on the DiT with Muon at a learning rate of $3\times10^{-3}$. One seed per objective, errors in m/s.}
+\label{tab:ditloss}
+\begin{tabular}{lccc}
+\toprule
+Objective & Validation & Test, city area & Test, whole domain\\
+\midrule
+\tinput{tables/dit_loss.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Training objectives.} The three alternative objectives of Section~\ref{sec:loss} were also repeated on the DiT with Muon (Table~\ref{tab:ditloss}). None of them improves the city-area error. All three (0.500 to 0.510\,m/s) are worse than every baseline seed (0.487 to 0.493), and removing the shear weighting again gives the largest increase. Divergence matching reduces the mean squared divergence error on the validation data by 45\%, from $5.2\times10^{-4}$ to $2.9\times10^{-4}$. On this network the gain in physical consistency comes with a slightly higher wind error. The original objective is therefore kept.
+
 \section{Implementation Challenges and Solutions}
 
 \begin{itemize}\setlength{\itemsep}{1pt}
@@ -222,11 +273,11 @@ Objective & Validation & Test, city area & Test, whole domain\\
 
 \section{Limitations}
 
-The ablation, the alternative objectives and the 16{,}000-step runs use one seed per setting, so only large effects are reliable. The four cities differ in layout but share the same building height and general street pattern. The test therefore measures transfer to a similar city and not to an arbitrary one. All results are for one network and one inflow speed. The gap between Muon and AdamW shrank from 8{,}000 to 16{,}000 steps, so it could close with much longer training. Only the main learning rate of each method was tuned. Momentum, the secondary learning rate of Muon, and the weight decay of the other methods were kept at common values.
+The ablation, the alternative objectives and the 16{,}000-step runs use one seed per setting, so only large effects are reliable. The four cities differ in layout but share the same building height and general street pattern. The test therefore measures transfer to a similar city and not to an arbitrary one. All results are for one inflow speed and two networks, and the two networks differ in size as well as in type. The main comparison uses 8{,}000 steps, which favors the U-Net, because the DiT gains more from longer training. The gap between Muon and AdamW shrank on both networks from 8{,}000 to 16{,}000 steps, so it could close with much longer training. Only the main learning rate of each method was tuned. Momentum, the secondary learning rate of Muon, and the weight decay of the other methods were kept at common values.
 
 \section{Conclusion}
 
-With the model, data and objective fixed, the choice of optimizer alone changed the test error by up to 9\%. Muon was the best method on every error measure and on most wind directions, and it kept its lead in validation loss at equal training time. With twice the training, its advantage over AdamW was halved but remained, so Muon is most useful when the training budget is limited. The comparison suggests that the matrix structure of the weights is useful on this physics problem and not only on language models. The four standard methods ended close together once each had its own learning rate, so tuning mattered more than the choice among them. For RMSProp, step-size decay and the absence of L2 weight decay were essential, while warmup and clipping were not. None of the three alternative objectives reduced the wind error, although matching the divergence of the simulation made the predicted flow more physically consistent. The next steps are to adopt Muon in the research model and to repeat the comparison with the full training set and with cities that are less alike.
+With the model, data and objective fixed, the choice of optimizer alone changed the test error of the U-Net by up to 9\%. Muon was the best method on every error measure and on most wind directions, and it kept its lead in validation loss at equal training time. With twice the training, its advantage over AdamW became smaller on both networks but remained, so Muon is most useful when the training budget is limited. The comparison suggests that the matrix structure of the weights is useful on this physics problem and not only on language models. The four standard methods ended close together once each had its own learning rate, so tuning mattered more than the choice among them. On the DiT, Muon kept its lead, but SGD fell far behind and the best learning rates of the adaptive methods changed by a factor of about ten. The advantage of Muon therefore carried over to a second network, while the lower ranks and the learning rates of the adaptive methods did not. For RMSProp, step-size decay and the absence of L2 weight decay were essential, while warmup and clipping were not. None of the three alternative objectives reduced the city-area error on either network, although matching the divergence of the simulation made the predicted flow more physically consistent. The next steps are to adopt Muon in the research model and to repeat the comparison with the full training set and with cities that are less alike.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
 \bibitem{fm} Y.~Lipman, R.~T.~Q. Chen, H.~Ben-Hamu, M.~Nickel, M.~Le. Flow matching for generative modeling. \emph{ICLR}, 2023.
@@ -239,6 +290,8 @@ With the model, data and objective fixed, the choice of optimizer alone changed 
 \bibitem{adamw} I.~Loshchilov, F.~Hutter. Decoupled weight decay regularization. \emph{ICLR}, 2019.
 \bibitem{sf} A.~Defazio, X.~Yang, H.~Mehta, K.~Mishchenko, A.~Khaled, A.~Cutkosky. The road less scheduled. \emph{NeurIPS}, 2024.
 \bibitem{muon} K.~Jordan, Y.~Jin, V.~Boza, J.~You, F.~Cesista, L.~Newhouse, J.~Bernstein. Muon: An optimizer for hidden layers in neural networks. \url{https://kellerjordan.github.io/posts/muon/}, 2024.
+\bibitem{dit} W.~Peebles, S.~Xie. Scalable diffusion models with transformers. \emph{ICCV}, 2023.
+\bibitem{attn} J.~Zhang, S.~P. Karimireddy, A.~Veit, S.~Kim, S.~Reddi, S.~Kumar, S.~Sra. Why are adaptive methods good for attention models? \emph{NeurIPS}, 2020.
 \bibitem{huber} P.~J. Huber. Robust estimation of a location parameter. \emph{Ann. Math. Statist.}, 35(1):73--101, 1964.
 \bibitem{cosine} I.~Loshchilov, F.~Hutter. SGDR: Stochastic gradient descent with warm restarts. \emph{ICLR}, 2017.
 \end{thebibliography}

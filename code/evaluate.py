@@ -95,8 +95,8 @@ def score(name, path, outdir, angles, bs):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['build', 'score']); ap.add_argument('runs', nargs='*')
-    ap.add_argument('--ckpt'); ap.add_argument('--angles', type=int, nargs='+', default=TEST_ANGLES); ap.add_argument('--bs', type=int, default=20)
-    a = ap.parse_args()
+    ap.add_argument('--ckpt'); ap.add_argument('--runs-dir', default='results/runs'); ap.add_argument('--angles', type=int, nargs='+', default=TEST_ANGLES); ap.add_argument('--bs', type=int, default=20)
+    a = ap.parse_intermixed_args()
     if a.cmd == 'build':
         os.makedirs(FLIGHTS, exist_ok=True)
         with ProcessPoolExecutor(4) as ex:
@@ -105,5 +105,5 @@ if __name__ == '__main__':
         n, p = a.ckpt.split('=', 1); d = f'{ROOT}/results/reference/{n}'; os.makedirs(d, exist_ok=True); score(n, p, d, a.angles, a.bs)
     else:
         for n in a.runs:
-            d = f'{ROOT}/results/runs/{n}'
+            d = f'{ROOT}/{a.runs_dir}/{n}'
             if not os.path.exists(f'{d}/test.json') and os.path.exists(f'{d}/final.pth'): score(n, f'{d}/final.pth', d, a.angles, a.bs)

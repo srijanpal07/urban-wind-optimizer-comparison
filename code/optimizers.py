@@ -78,7 +78,8 @@ def build(name, model, lr, wd=None, momentum=0.9, warmup_steps=0, muon_aux_lr=3e
                                               warmup_steps=warmup_steps)
     if name == 'muon':
         wd = 1e-2 if wd is None else wd
-        skip = ('unet.lift.weight', 'unet.out_proj.weight')     # input / output layers
+        skip = ('unet.lift.weight', 'unet.out_proj.weight',
+                'unet.patch_embed.weight', 'unet.pos', 'unet.head.weight')
         mu, aux = [], []
         for n, p in model.named_parameters():
             (mu if p.dim() >= 2 and n not in skip else aux).append(p)
