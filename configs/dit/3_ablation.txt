@@ -1,0 +1,9 @@
+# One change at a time on Adam
+a_batch16 --opt adam --lr 0.001 --seed 0 --batch 16 --steps 4000 --backbone dit --out results/runs_dit
+a_batch4 --opt adam --lr 0.001 --seed 0 --batch 4 --steps 16000 --backbone dit --out results/runs_dit
+a_constant --opt adam --lr 0.001 --seed 0 --steps 8000 --schedule constant --backbone dit --out results/runs_dit
+a_noclip --opt adam --lr 0.001 --seed 0 --steps 8000 --clip 0 --backbone dit --out results/runs_dit
+a_nowarmup --opt adam --lr 0.001 --seed 0 --steps 8000 --warmup 0 --backbone dit --out results/runs_dit
+a_wd0.0001 --opt adam --lr 0.001 --seed 0 --steps 8000 --wd 0.0001 --backbone dit --out results/runs_dit
+a_wd0.001 --opt adam --lr 0.001 --seed 0 --steps 8000 --wd 0.001 --backbone dit --out results/runs_dit
+a_wd0.01 --opt adam --lr 0.001 --seed 0 --steps 8000 --wd 0.01 --backbone dit --out results/runs_dit

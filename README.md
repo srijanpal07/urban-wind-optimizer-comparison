@@ -59,6 +59,7 @@ Same data, objective, seeds and test flights, with a new learning-rate search fo
 - **The learning rate has to be tuned again.** The best rates of AdamW, Adam and RMSProp are about ten times higher than on the U-Net.
 - **After 8,000 steps, the U-Net has the lower error with every optimizer.** The DiT with Muon matches the U-Net with AdamW.
 - **Training twice as long (one seed) helps the DiT more than the U-Net.** Muon reaches 0.457 m/s and AdamW 0.480 m/s in the city area. The U-Net's lead with Muon falls from 0.035 to 0.011 m/s.
+- **Ablation on Adam (one seed per setting):** the same two settings matter as on the U-Net. A constant step size (0.575 m/s) and L2 weight decay (0.568 to 0.614 m/s) hurt clearly. Warmup, clipping and batch size matter little.
 - **The three alternative objectives (Muon, one seed each) do not lower the city-area error here either.** Matching the divergence cuts the squared divergence error by 45%, at a slightly higher wind error.
 
 The report covers the method, all tables and the limitations.
